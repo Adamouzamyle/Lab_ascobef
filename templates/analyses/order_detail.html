@@ -1,0 +1,104 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ order.numero }} – LABCOM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-0">Demande {{ order.numero }}</h2>
+    <span class="badge bg-{{ order.badge }} fs-6">{{ order.get_status_display }}</span>
+  </div>
+  <a href="{% url 'patient_detail' order.patient.pk %}" class="btn btn-outline-secondary">Fiche patient</a>
+</div>
+
+{% if peut_traiter %}
+<div class="card shadow-sm p-3 mb-3">
+  <h6 class="mb-2">Actions</h6>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    {% if order.status == 'DEMANDE' %}
+    <form method="post" action="{% url 'order_collect' order.pk %}">{% csrf_token %}
+      <button class="btn btn-primary"><i class="bi bi-eyedropper"></i> Enregistrer le prélèvement</button></form>
+    {% elif order.status == 'PRELEVE' %}
+    <form method="post" action="{% url 'order_start' order.pk %}">{% csrf_token %}
+      <button class="btn btn-primary"><i class="bi bi-play-circle"></i> Démarrer l'analyse</button></form>
+    {% elif order.status == 'EN_COURS' or order.status == 'SAISI' %}
+    <a href="{% url 'order_results' order.pk %}" class="btn btn-primary"><i class="bi bi-pencil-square"></i> Saisir / modifier les résultats</a>
+    {% endif %}
+
+    {% if order.status == 'SAISI' and user.can_validate %}
+    <form method="post" action="{% url 'order_validate' order.pk %}">{% csrf_token %}
+      <button class="btn btn-success"><i class="bi bi-check2-circle"></i> Valider les résultats</button></form>
+    <form method="post" action="{% url 'order_reject' order.pk %}">{% csrf_token %}
+      <button class="btn btn-outline-warning">Renvoyer en saisie</button></form>
+    {% endif %}
+  </div>
+
+  {% if order.status != 'VALIDE' and order.status != 'ANNULE' %}
+  <form method="post" action="{% url 'order_cancel' order.pk %}" class="row g-2 mt-2"
+        onsubmit="return confirm('Annuler cette demande ?')">{% csrf_token %}
+    <div class="col-md-6"><input class="form-control form-control-sm" name="motif" placeholder="Motif d'annulation (obligatoire)" required></div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-danger">Annuler la demande</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if order.status == 'VALIDE' %}
+<div class="alert alert-success d-flex justify-content-between align-items-center">
+  <span>Validée par {{ order.validated_by.get_full_name|default:order.validated_by.username }} le {{ order.validated_at|date:"d/m/Y H:i" }}</span>
+  <a href="{% url 'order_report' order.pk %}" class="btn btn-success btn-sm" target="_blank"><i class="bi bi-printer"></i> Compte rendu</a>
+</div>
+{% endif %}
+{% if order.status == 'ANNULE' %}
+<div class="alert alert-danger">Demande annulée. Motif : {{ order.cancel_reason }}</div>
+{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-md-5">
+    <div class="card shadow-sm p-3 h-100">
+      <h5>Informations</h5>
+      <dl class="row mb-0">
+        <dt class="col-sm-5">Patient</dt><dd class="col-sm-7">{{ order.patient.nom|upper }} {{ order.patient.prenom }}<br><small>{{ order.patient.numero }}</small></dd>
+        <dt class="col-sm-5">Date</dt><dd class="col-sm-7">{{ order.created_at|date:"d/m/Y H:i" }}</dd>
+        <dt class="col-sm-5">Prescripteur</dt><dd class="col-sm-7">{{ order.prescripteur|default:"-" }}</dd>
+        <dt class="col-sm-5">Remarques</dt><dd class="col-sm-7">{{ order.notes|default:"-" }}</dd>
+        <dt class="col-sm-5">Enregistrée par</dt><dd class="col-sm-7">{{ order.created_by|default:"-" }}</dd>
+        {% for s in order.samples.all %}
+        <dt class="col-sm-5">Échantillon</dt><dd class="col-sm-7">{{ s.code }} ({{ s.sample_type }})<br><small>{{ s.collected_at|date:"d/m/Y H:i" }}</small></dd>
+        {% endfor %}
+      </dl>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <table class="table mb-0">
+        <thead class="table-light"><tr><th>Examen</th><th>Prélèvement</th><th class="text-end">Tarif (KMF)</th></tr></thead>
+        <tbody>
+          {% for i in order.items.all %}
+          <tr><td>{{ i.examination.name }}</td><td>{{ i.examination.sample_type }}</td><td class="text-end">{{ i.price|floatformat:0 }}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr class="fw-bold"><td colspan="2">Total</td><td class="text-end">{{ order.total|floatformat:0 }}</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if results %}
+<h5>Résultats</h5>
+<div class="card shadow-sm">
+  <table class="table mb-0">
+    <thead class="table-light"><tr><th>Examen</th><th>Paramètre</th><th>Résultat</th><th>Unité</th><th>Référence</th></tr></thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td>{{ r.item.examination.name }}</td><td>{{ r.parameter_name }}</td>
+        <td>{% if r.value %}<strong class="{% if r.flag == 'H' or r.flag == 'L' %}text-danger{% endif %}">{{ r.value }}</strong>
+            {% if r.flag == 'H' or r.flag == 'L' %}<span class="badge bg-danger">{{ r.flag }}</span>{% endif %}
+            {% else %}<span class="text-muted">en attente</span>{% endif %}</td>
+        <td>{{ r.unit }}</td><td>{{ r.reference }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

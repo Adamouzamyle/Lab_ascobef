@@ -1,0 +1,8 @@
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {% if onglet == 'accueil' %}active{% endif %}" href="{% url 'administration_index' %}"><i class="bi bi-gear"></i> Administration</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'identite' %}active{% endif %}" href="{% url 'lab_settings' %}"><i class="bi bi-building"></i> Identité</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'mutuel' %}active{% endif %}" href="{% url 'mutuel_settings' %}"><i class="bi bi-shield-check"></i> Paramétrage du Mutuel</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'sauvegardes' %}active{% endif %}" href="{% url 'backup_list' %}"><i class="bi bi-database-down"></i> Sauvegardes</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'serveur' %}active{% endif %}" href="{% url 'server_status' %}"><i class="bi bi-hdd-rack"></i> État du serveur</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'journal' %}active{% endif %}" href="{% url 'audit_log' %}"><i class="bi bi-journal-text"></i> Journal d'activité</a></li>
+</ul>

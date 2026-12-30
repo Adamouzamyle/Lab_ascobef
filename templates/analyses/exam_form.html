@@ -1,0 +1,38 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ titre }} – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3">{{ titre }}</h2>
+<form method="post">{% csrf_token %}
+  <div class="card shadow-sm p-4 mb-3">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row">
+      {% for field in form %}
+      <div class="col-md-4 mb-3">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card shadow-sm p-4 mb-3">
+    <h5>Paramètres et valeurs de référence</h5>
+    <p class="text-muted small">Exemple : g/L, min 0.70, max 1.10. Laissez la ligne vide si l'examen n'a pas de valeurs de référence.</p>
+    {{ formset.management_form }}
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Unité</th><th>Min</th><th>Max</th></tr></thead>
+      <tbody>
+        {% for f in formset %}
+        <tr>
+          {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+          <td>{{ f.unit }}</td><td>{{ f.ref_min }}{{ f.ref_min.errors }}</td><td>{{ f.ref_max }}{{ f.ref_max.errors }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+  <a href="{% url 'exam_catalogue' %}" class="btn btn-outline-secondary">Annuler</a>
+</form>
+{% endblock %}

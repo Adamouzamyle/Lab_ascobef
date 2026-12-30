@@ -1,0 +1,27 @@
+{% extends 'base/base.html' %}
+{% block title %}Résultats {{ order.numero }} – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-1">Saisie des résultats</h2>
+<p class="text-muted">Demande {{ order.numero }} - {{ order.patient.nom|upper }} {{ order.patient.prenom }} ({{ order.patient.numero }})</p>
+
+<form method="post">{% csrf_token %}
+  <div class="card shadow-sm mb-3">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Examen</th><th>Paramètre</th><th style="width:220px">Résultat</th><th>Unité</th><th>Référence</th></tr></thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td>{{ r.item.examination.name }}</td>
+          <td>{{ r.parameter_name }}</td>
+          <td><input class="form-control" name="val_{{ r.pk }}" value="{{ r.value }}" autocomplete="off"></td>
+          <td>{{ r.unit }}</td>
+          <td>{{ r.reference }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer les résultats</button>
+  <a href="{% url 'order_detail' order.pk %}" class="btn btn-outline-secondary">Retour</a>
+</form>
+{% endblock %}

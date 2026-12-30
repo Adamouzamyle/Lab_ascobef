@@ -1,0 +1,56 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ emp.matricule }} – LABCOM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-0">{{ emp.nom|upper }} {{ emp.prenom }}</h2>
+    <span class="badge bg-primary fs-6">{{ emp.matricule }}</span>
+    {% if not emp.actif %}<span class="badge bg-secondary fs-6">Inactif</span>{% endif %}
+  </div>
+  <div>
+    <a href="{% url 'employee_update' emp.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+    <a href="{% url 'personnel_index' %}" class="btn btn-outline-secondary">Retour à la liste</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm p-3 h-100">
+      <h5>Informations professionnelles</h5>
+      <dl class="row mb-0">
+        <dt class="col-sm-5">Fonction</dt><dd class="col-sm-7">{{ emp.fonction }}</dd>
+        <dt class="col-sm-5">Service</dt><dd class="col-sm-7">{{ emp.service|default:"-" }}</dd>
+        <dt class="col-sm-5">Date d'embauche</dt><dd class="col-sm-7">{{ emp.date_embauche|date:"d/m/Y"|default:"-" }}</dd>
+        <dt class="col-sm-5">Sexe</dt><dd class="col-sm-7">{{ emp.get_sexe_display }}</dd>
+        <dt class="col-sm-5">Date de naissance</dt><dd class="col-sm-7">{{ emp.date_naissance|date:"d/m/Y"|default:"-" }}</dd>
+        <dt class="col-sm-5">Téléphone</dt><dd class="col-sm-7">{{ emp.telephone|default:"-" }}</dd>
+        <dt class="col-sm-5">Email</dt><dd class="col-sm-7">{{ emp.email|default:"-" }}</dd>
+        <dt class="col-sm-5">Adresse</dt><dd class="col-sm-7">{{ emp.adresse|default:"-" }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm p-3 h-100">
+      <h5>Compte utilisateur</h5>
+      {% if emp.user %}
+      <dl class="row mb-3">
+        <dt class="col-sm-5">Identifiant</dt><dd class="col-sm-7">{{ emp.user.username }}</dd>
+        <dt class="col-sm-5">Rôle</dt><dd class="col-sm-7">{{ emp.user.role|default:"-" }}</dd>
+        <dt class="col-sm-5">État</dt><dd class="col-sm-7">{% if emp.user.is_active %}<span class="badge bg-success">Actif</span>{% else %}<span class="badge bg-secondary">Désactivé</span>{% endif %}</dd>
+        <dt class="col-sm-5">Dernière connexion</dt><dd class="col-sm-7">{{ emp.user.last_login|date:"d/m/Y H:i"|default:"jamais" }}</dd>
+      </dl>
+      <div class="d-flex gap-2">
+        <form method="post" action="{% url 'account_toggle' emp.pk %}" onsubmit="return confirm('Confirmer ?')">{% csrf_token %}
+          <button class="btn btn-sm {% if emp.user.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+            {% if emp.user.is_active %}Désactiver le compte{% else %}Réactiver le compte{% endif %}</button>
+        </form>
+        <a href="{% url 'account_reset' emp.pk %}" class="btn btn-sm btn-outline-warning">Réinitialiser le mot de passe</a>
+      </div>
+      {% else %}
+      <p class="text-muted">Cet employé n'a pas encore de compte pour se connecter à LABCOM.</p>
+      <a href="{% url 'account_create' emp.pk %}" class="btn btn-success"><i class="bi bi-key"></i> Créer un compte</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

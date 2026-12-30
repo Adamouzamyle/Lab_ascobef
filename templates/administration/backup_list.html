@@ -1,0 +1,28 @@
+{% extends 'base/base.html' %}
+{% block title %}Sauvegardes – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-gear"></i> Administration</h2>
+{% include 'administration/_tabs.html' %}
+{% if alerte %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{ alerte }}</div>{% endif %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="text-muted">Dossier : {{ dossier }}</div>
+  <form method="post" action="{% url 'backup_create' %}">{% csrf_token %}
+    <button class="btn btn-primary"><i class="bi bi-database-down"></i> Créer une sauvegarde maintenant</button></form>
+</div>
+<div class="card shadow-sm mb-4">
+  <table class="table mb-0 align-middle">
+    <thead class="table-light"><tr><th>Fichier</th><th>Date</th><th class="text-end">Taille (Mo)</th><th></th></tr></thead>
+    <tbody>
+      {% for b in backups %}
+      <tr><td>{{ b.name }}</td><td>{{ b.date|date:"d/m/Y H:i" }}</td><td class="text-end">{{ b.size_mb }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'backup_download' b.name %}">Télécharger</a></td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">Aucune sauvegarde.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card shadow-sm p-3">
+  <h6>Restauration</h6>
+  <p class="small text-muted mb-1">La restauration remplace les données actuelles : elle se fait volontairement hors de l'application, serveur arrêté. Dans PowerShell :</p>
+  <pre class="bg-light p-2 small mb-0">& "C:\Program Files\PostgreSQL\18\bin\pg_restore.exe" -U postgres -h localhost --clean --if-exists -d labcom_db "C:\LabCom\backups\NOM_DU_FICHIER.dump"</pre>
+</div>
+{% endblock %}

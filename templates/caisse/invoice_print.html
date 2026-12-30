@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Facture {{ inv.numero }}</title>
+<link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+<style>body{background:#eee}.page{background:#fff;width:210mm;min-height:297mm;margin:10px auto;padding:15mm}
+@page{size:A4;margin:0}@media print{body{background:#fff}.page{margin:0}.no-print{display:none}}</style></head>
+<body>
+<div class="text-center my-2 no-print"><button class="btn btn-primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+  <a class="btn btn-outline-secondary" href="{% url 'invoice_detail' inv.pk %}">Retour</a></div>
+<div class="page">
+  <div class="text-center border-bottom pb-2 mb-3">{% if lab.logo %}<img src="{{ lab.logo.url }}" style="max-height:60px"><br>{% endif %}<h2 class="mb-0" style="color:{{ lab.couleur }}">{{ lab.nom }}</h2><div class="text-muted">{{ lab.slogan }}</div><small>{{ lab.adresse }}{% if lab.telephone %} - Tél : {{ lab.telephone }}{% endif %}</small></div>
+  <h4 class="text-center mb-3">FACTURE {{ inv.numero }}</h4>
+  {% if inv.status == 'ANNULEE' %}<div class="alert alert-danger text-center fw-bold">FACTURE ANNULÉE</div>{% endif %}
+  <p><strong>Patient :</strong> {{ inv.patient.nom|upper }} {{ inv.patient.prenom }} ({{ inv.patient.numero }})<br>
+     <strong>Date :</strong> {{ inv.created_at|date:"d/m/Y H:i" }} - <strong>Demande :</strong> {{ inv.order.numero }}</p>
+  <table class="table table-sm">
+    <thead><tr><th>Désignation</th><th class="text-end">Montant (KMF)</th></tr></thead>
+    <tbody>{% for i in items %}<tr><td>{{ i.examination.name }}</td><td class="text-end">{{ i.price|floatformat:"0g" }}</td></tr>{% endfor %}</tbody>
+    <tfoot>
+      <tr><td class="text-end">Total</td><td class="text-end">{{ inv.total|floatformat:"0g" }}</td></tr>
+      <tr><td class="text-end">Remise</td><td class="text-end">- {{ inv.remise|floatformat:"0g" }}</td></tr>
+      <tr class="fw-bold"><td class="text-end">Net à payer</td><td class="text-end">{{ inv.net|floatformat:"0g" }}</td></tr>
+      <tr><td class="text-end">Payé</td><td class="text-end">{{ inv.paid|floatformat:"0g" }}</td></tr>
+      <tr class="fw-bold"><td class="text-end">Reste à payer</td><td class="text-end">{{ inv.reste|floatformat:"0g" }}</td></tr>
+    </tfoot>
+  </table>
+  {% if payments %}<h6>Paiements reçus</h6><ul>{% for p in payments %}<li>{{ p.created_at|date:"d/m/Y" }} - {{ p.get_method_display }} - {{ p.amount|floatformat:"0g" }} KMF (reçu {{ p.numero }})</li>{% endfor %}</ul>{% endif %}
+<p class="text-center text-muted small mt-4">{{ lab.pied_document }}</p></div>
+</body></html>

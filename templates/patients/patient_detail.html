@@ -1,0 +1,92 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ patient.numero }} – LABCOM{% endblock %}
+{% block content %}
+
+<div class="text-center mb-4">
+  {% if lab.logo %}
+  <img src="{{ lab.logo.url }}" alt="{{ lab.nom }}" style="max-height:170px;max-width:520px;background:transparent;mix-blend-mode:multiply">
+  {% else %}
+  <h3 class="mb-0" style="color:{{ lab.couleur|default:'#212529' }}"><i class="bi bi-activity"></i> {{ lab.nom|default:"LABCOM" }}</h3>
+  {% endif %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-0">{{ patient.nom|upper }} {{ patient.prenom }}</h2>
+    <span class="badge bg-primary fs-6">{{ patient.numero }}</span>
+  </div>
+  <div>
+    <a href="{% url 'order_create' patient.pk %}" class="btn btn-success"><i class="bi bi-eyedropper"></i> Demander des analyses</a>
+    <a href="{% url 'patient_update' patient.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+    <a href="{% url 'patients_index' %}" class="btn btn-outline-secondary">Retour à la liste</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm p-3 h-100">
+      <h5>Informations personnelles</h5>
+      <dl class="row mb-0">
+        <dt class="col-sm-5">Sexe</dt><dd class="col-sm-7">{{ patient.get_sexe_display }}</dd>
+        <dt class="col-sm-5">Date de naissance</dt><dd class="col-sm-7">{{ patient.date_naissance|date:"d/m/Y" }} ({{ patient.age }} ans)</dd>
+        <dt class="col-sm-5">Téléphone</dt><dd class="col-sm-7">{{ patient.telephone|default:"-" }}</dd>
+        <dt class="col-sm-5">Email</dt><dd class="col-sm-7">{{ patient.email|default:"-" }}</dd>
+        <dt class="col-sm-5">Adresse</dt><dd class="col-sm-7">{{ patient.adresse|default:"-" }}</dd>
+        <dt class="col-sm-5">Profession</dt><dd class="col-sm-7">{{ patient.profession|default:"-" }}</dd>
+        <dt class="col-sm-5">Personne à prévenir</dt><dd class="col-sm-7">{{ patient.contact_urgence|default:"-" }}</dd>
+        <dt class="col-sm-5">Mutuel</dt><dd class="col-sm-7">{% if coverage and coverage.mutuelle %}{{ coverage.mutuelle.nom }}{% else %}-{% endif %}</dd>
+        <dt class="col-sm-5">Examens couverts</dt><dd class="col-sm-7">{% if coverage and coverage.mutuelle %}{% for b in coverage.benefits.all %}<span class="badge bg-success me-1">{{ b.service.nom }} - {{ b.remise|floatformat:"-2" }} %</span>{% empty %}-{% endfor %}{% else %}-{% endif %}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm p-3 h-100">
+      <h5>Informations médicales</h5>
+      <dl class="row mb-0">
+        <dt class="col-sm-5">Groupe sanguin</dt><dd class="col-sm-7">{{ patient.groupe_sanguin|default:"Non connu" }}</dd>
+        <dt class="col-sm-5">Allergies</dt><dd class="col-sm-7">{{ patient.allergies|default:"-" }}</dd>
+        <dt class="col-sm-5">Antécédents</dt><dd class="col-sm-7">{{ patient.antecedents|default:"-" }}</dd>
+        <dt class="col-sm-5">Enregistré le</dt><dd class="col-sm-7">{{ patient.created_at|date:"d/m/Y H:i" }}</dd>
+        <dt class="col-sm-5">Enregistré par</dt><dd class="col-sm-7">{{ patient.created_by|default:"-" }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<h4 class="mt-4">Historique des analyses</h4>
+<div class="card shadow-sm">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light">
+      <tr><th>Date</th><th>N° demande</th><th>Catégorie</th><th>Analyse</th><th class="text-end">Tarif (KMF)</th><th>Statut</th><th class="text-end">Résultats</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.item.order.created_at|date:"d/m/Y H:i" }}</td>
+        <td><a href="{% url 'order_detail' r.item.order.pk %}">{{ r.item.order.numero }}</a></td>
+        <td>{{ r.item.examination.category }}</td>
+        <td>{{ r.item.examination.name }}</td>
+        <td class="text-end">{{ r.item.price|floatformat:"0g" }}</td>
+        <td><span class="badge bg-{{ r.item.order.badge }}">{{ r.item.order.get_status_display }}</span></td>
+        <td class="text-end">
+          {% if r.kind %}
+            {% if r.result %}
+            <span class="badge bg-{% if r.result.valide %}success{% else %}warning text-dark{% endif %}">{% if r.result.valide %}Validé{% else %}Brouillon{% endif %}</span>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'result_print' r.item.pk %}" target="_blank" title="Imprimer le compte rendu"><i class="bi bi-printer"></i></a>
+            {% endif %}
+            {% if can_enter %}<a class="btn btn-sm btn-primary" href="{% url 'result_entry' r.item.pk %}">{% if r.result %}Ouvrir{% else %}Saisir les résultats{% endif %}</a>{% endif %}
+          {% endif %}
+          {% if r.removable %}
+          <form method="post" action="{% url 'patient_remove_analysis' r.item.pk %}" class="d-inline" onsubmit="return confirm('Retirer cette analyse de la demande ?')">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" title="Retirer cette analyse"><i class="bi bi-x-lg"></i></button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center text-muted py-4">Aucune analyse pour ce patient.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {% if onglet == 'accueil' %}active{% endif %}" href="{% url 'caisse_index' %}"><i class="bi bi-cash-coin"></i> Caisse</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'factures' %}active{% endif %}" href="{% url 'invoice_list' %}"><i class="bi bi-receipt"></i> Factures</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'depenses' %}active{% endif %}" href="{% url 'expense_list' %}"><i class="bi bi-box-arrow-up"></i> Dépenses</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'sessions' %}active{% endif %}" href="{% url 'session_list' %}"><i class="bi bi-lock"></i> Clôtures</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'rapports' %}active{% endif %}" href="{% url 'caisse_report' %}"><i class="bi bi-bar-chart"></i> Rapports</a></li>
+</ul>

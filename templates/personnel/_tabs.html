@@ -1,0 +1,5 @@
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {% if onglet == 'employes' %}active{% endif %}" href="{% url 'personnel_index' %}"><i class="bi bi-person-badge"></i> Employés</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'roles' %}active{% endif %}" href="{% url 'role_list' %}"><i class="bi bi-shield-lock"></i> Rôles et permissions</a></li>
+  <li class="nav-item"><a class="nav-link {% if onglet == 'connexions' %}active{% endif %}" href="{% url 'login_history' %}"><i class="bi bi-clock-history"></i> Historique des connexions</a></li>
+</ul>

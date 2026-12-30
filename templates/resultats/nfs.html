@@ -1,0 +1,87 @@
+{% extends 'base/base.html' %}
+{% block title %}NFS – LABCOM{% endblock %}
+{% block content %}
+{% include 'resultats/_header.html' %}
+<form method="post">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-header fw-semibold">Numération globulaire</div>
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Paramètre</th><th style="width:180px">Résultat</th><th>Unité</th><th>Valeurs de référence</th><th style="width:120px">Interprétation</th></tr></thead>
+      <tbody>
+        {% for r in count_rows %}
+        <tr><td>{{ r.label }}</td><td>{{ r.field }}{% for e in r.field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+            <td>{{ r.unit }}</td><td>{{ r.ref }}</td><td><span class="flag" data-for="{{ r.name }}"></span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="card-footer small text-muted">VGM, TCMH et CCMH se calculent automatiquement à partir de Ht, Hb et GR ; vous pouvez les corriger à la main.</div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header fw-semibold">Formule leucocytaire</div>
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Type cellulaire</th><th style="width:180px">Pourcentage (%)</th><th>Référence (%)</th><th style="width:120px">Interprétation</th><th>Valeur absolue (G/L)</th></tr></thead>
+      <tbody>
+        {% for r in formule_rows %}
+        <tr><td>{{ r.label }}</td><td>{{ r.field }}{% for e in r.field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+            <td>{{ r.ref }}</td><td><span class="flag" data-for="{{ r.name }}"></span></td><td><span class="abs" data-for="{{ r.name }}"></span></td></tr>
+        {% endfor %}
+        <tr class="table-light fw-semibold"><td>Total</td><td><span id="sum_pct"></span></td><td>100 %</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Commentaire / observations</div>
+    <div class="card-body">{{ form.commentaire }}</div></div>
+  {% include 'resultats/_buttons.html' %}
+</form>
+
+<script>
+(function () {
+  const COUNTS = ["gb","gr","hb","ht","vgm","tcmh","ccmh","plaq"];
+  const FORM = ["pnn","pne","pnb","lym","mono"];
+  const g = id => document.getElementById("id_" + id);
+  const val = id => { const e = g(id); if (!e) return null; const v = parseFloat(String(e.value).replace(",", ".")); return isNaN(v) ? null : v; };
+  const fmt = (x, d) => x.toFixed(d).replace(".", ",");
+  function setAuto(id, v, d) {
+    const e = g(id);
+    if (!e || e.disabled || e.dataset.manual === "1") return;
+    e.value = (v === null || !isFinite(v)) ? "" : v.toFixed(d);
+  }
+  function flag(id) {
+    const e = g(id), s = document.querySelector('.flag[data-for="' + id + '"]');
+    if (!e || !s) return;
+    const v = val(id), mn = parseFloat(e.dataset.min), mx = parseFloat(e.dataset.max);
+    if (v === null) { s.innerHTML = ""; return; }
+    if (v < mn) s.innerHTML = '<span class="badge bg-primary">↓ Bas</span>';
+    else if (v > mx) s.innerHTML = '<span class="badge bg-danger">↑ Élevé</span>';
+    else s.innerHTML = '<span class="badge bg-success">Normal</span>';
+  }
+  function refresh() {
+    const gr = val("gr"), hb = val("hb"), ht = val("ht"), gb = val("gb");
+    setAuto("vgm", (gr && ht) ? ht * 10 / gr : null, 1);
+    setAuto("tcmh", (gr && hb) ? hb * 10 / gr : null, 1);
+    setAuto("ccmh", (ht && hb) ? hb * 100 / ht : null, 1);
+    COUNTS.concat(FORM).forEach(flag);
+    let total = 0, any = false;
+    FORM.forEach(id => {
+      const v = val(id), a = document.querySelector('.abs[data-for="' + id + '"]');
+      if (v !== null) { any = true; total += v; }
+      if (a) a.textContent = (v !== null && gb !== null) ? fmt(gb * v / 100, 2) : "";
+    });
+    const s = document.getElementById("sum_pct");
+    s.textContent = any ? fmt(total, 1) + " %" : "";
+    s.className = any && (total < 97 || total > 103) ? "text-danger" : "";
+  }
+  ["vgm","tcmh","ccmh"].forEach(id => {
+    const e = g(id);
+    if (!e) return;
+    if (e.value !== "") e.dataset.manual = "1";
+    e.addEventListener("input", () => { e.dataset.manual = e.value === "" ? "0" : "1"; });
+  });
+  COUNTS.concat(FORM).forEach(id => { const e = g(id); if (e) e.addEventListener("input", refresh); });
+  refresh();
+})();
+</script>
+{% endblock %}

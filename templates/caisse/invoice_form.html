@@ -1,0 +1,20 @@
+{% extends 'base/base.html' %}
+{% block title %}Nouvelle facture – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-cash-coin"></i> Nouvelle facture</h2>
+{% include 'caisse/_tabs.html' %}
+<div class="card shadow-sm p-4" style="max-width:700px">
+  <p>Demande <strong>{{ order.numero }}</strong> - Patient : <strong>{{ order.patient.nom|upper }} {{ order.patient.prenom }}</strong> ({{ order.patient.numero }})</p>
+  <table class="table table-sm">
+    <thead><tr><th>Examen</th><th class="text-end">Tarif (KMF)</th></tr></thead>
+    <tbody>{% for i in order.items.all %}<tr><td>{{ i.examination.name }}</td><td class="text-end">{{ i.price|floatformat:"0g" }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr class="fw-bold"><td>Total</td><td class="text-end">{{ total|floatformat:"0g" }}</td></tr></tfoot>
+  </table>
+  <form method="post">{% csrf_token %}
+    <div class="mb-3" style="max-width:250px"><label class="form-label">{{ form.remise.label }}</label>{{ form.remise }}
+      {% for e in form.remise.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Créer la facture</button>
+    <a href="{% url 'caisse_index' %}" class="btn btn-outline-secondary">Annuler</a>
+  </form>
+</div>
+{% endblock %}

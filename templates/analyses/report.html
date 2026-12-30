@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Compte rendu {{ order.numero }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #eee; }
+    .page { background: #fff; width: 210mm; min-height: 297mm; margin: 10px auto; padding: 15mm; }
+    @page { size: A4; margin: 0; }
+    @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+<div class="text-center my-2 no-print">
+  <button class="btn btn-primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+  <a class="btn btn-outline-secondary" href="{% url 'order_detail' order.pk %}">Retour</a>
+</div>
+<div class="page">
+  <div class="text-center border-bottom pb-2 mb-3">
+    <h2 class="mb-0 text-primary">LABCOM</h2>
+    <div class="text-muted">Laboratoire d'analyses médicales</div>
+  </div>
+  <h5 class="text-center mb-3">COMPTE RENDU D'ANALYSES</h5>
+
+  <table class="table table-sm table-borderless">
+    <tr><td><strong>Patient :</strong> {{ order.patient.nom|upper }} {{ order.patient.prenom }}</td>
+        <td><strong>N° patient :</strong> {{ order.patient.numero }}</td></tr>
+    <tr><td><strong>Sexe :</strong> {{ order.patient.get_sexe_display }} - <strong>Âge :</strong> {{ order.patient.age }} ans</td>
+        <td><strong>N° demande :</strong> {{ order.numero }}</td></tr>
+    <tr><td><strong>Prescripteur :</strong> {{ order.prescripteur|default:"-" }}</td>
+        <td><strong>Prélèvement :</strong> {% if sample %}{{ sample.collected_at|date:"d/m/Y H:i" }}{% else %}-{% endif %}</td></tr>
+  </table>
+
+  {% regroup results by item as groups %}
+  {% for g in groups %}
+  <h6 class="mt-3 bg-light p-1 border-start border-primary border-4 ps-2">{{ g.grouper.examination.name }}</h6>
+  <table class="table table-sm">
+    <thead><tr><th>Paramètre</th><th>Résultat</th><th>Unité</th><th>Valeurs de référence</th></tr></thead>
+    <tbody>
+      {% for r in g.list %}
+      <tr>
+        <td>{{ r.parameter_name }}</td>
+        <td>{% if r.flag == 'H' or r.flag == 'L' %}<strong>{{ r.value }} ({{ r.flag }})</strong>{% else %}{{ r.value }}{% endif %}</td>
+        <td>{{ r.unit }}</td><td>{{ r.reference }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+
+  <div class="mt-5 text-end">
+    Validé par <strong>{{ order.validated_by.get_full_name|default:order.validated_by.username }}</strong><br>
+    le {{ order.validated_at|date:"d/m/Y à H:i" }}
+  </div>
+</div>
+</body>
+</html>

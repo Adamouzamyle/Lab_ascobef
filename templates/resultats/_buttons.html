@@ -1,0 +1,6 @@
+{% if not locked %}
+<div class="d-flex gap-2 mb-4">
+  <button name="action" value="save" class="btn btn-outline-primary"><i class="bi bi-save"></i> Enregistrer le brouillon</button>
+  <button name="action" value="validate" class="btn btn-success" onclick="return confirm('Valider ces résultats ? Ils ne seront plus modifiables.')"><i class="bi bi-check2-circle"></i> Valider les résultats</button>
+</div>
+{% endif %}

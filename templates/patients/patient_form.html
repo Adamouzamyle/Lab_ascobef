@@ -1,0 +1,81 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ titre }} – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-person-vcard"></i> {{ titre }}</h2>
+<form method="post">{% csrf_token %}
+  <div class="card shadow-sm p-4 mb-3">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row">
+      {% for field in form %}
+      <div class="{% if field.name == 'adresse' or field.name == 'allergies' or field.name == 'antecedents' %}col-md-12{% else %}col-md-4{% endif %} mb-3">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card shadow-sm p-4 mb-3">
+    <h5><i class="bi bi-shield-check"></i> Mutuel (assurance)</h5>
+    <div class="row">
+      <div class="col-md-5 mb-3">
+        <label class="form-label">Mutuel</label>
+        <select name="mutuelle" id="mutuel_select" class="form-select">
+          <option value="">- Aucun mutuel -</option>
+          {% for m in mutuels %}<option value="{{ m.pk }}" {% if sel_mutuel == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-7 mb-3">
+        <label class="form-label">Examens médicaux couverts (remise en %)</label>
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary w-100 text-start dropdown-toggle" type="button" id="benefit_btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+            <span id="benefit_label">Choisissez d'abord un mutuel</span>
+          </button>
+          <div class="dropdown-menu p-2 w-100" id="benefit_menu">
+            {% for m in mutuels %}{% for r in m.remises.all %}
+            <div class="form-check benefit-item" data-mutuel="{{ m.pk }}">
+              <input class="form-check-input" type="checkbox" name="benefits" value="{{ r.pk }}" id="b{{ r.pk }}" data-name="{{ r.service.nom }}" {% if r.pk|stringformat:"s" in sel_benefits %}checked{% endif %}>
+              <label class="form-check-label d-flex justify-content-between" for="b{{ r.pk }}"><span>{{ r.service.nom }}</span><span class="badge bg-success ms-3">{{ r.remise|floatformat:"-2" }} %</span></label>
+            </div>
+            {% endfor %}{% endfor %}
+            <div id="benefit_empty" class="text-muted small px-2" style="display:none">Aucun examen n'est paramétré pour ce mutuel.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+  <a href="{% url 'patients_index' %}" class="btn btn-outline-secondary">Annuler</a>
+</form>
+
+<script>
+(function () {
+  const sel = document.getElementById("mutuel_select");
+  const items = Array.from(document.querySelectorAll(".benefit-item"));
+  const label = document.getElementById("benefit_label");
+  const empty = document.getElementById("benefit_empty");
+  const btn = document.getElementById("benefit_btn");
+  function refresh() {
+    const m = sel.value;
+    let visible = 0, names = [];
+    items.forEach(function (it) {
+      const show = m !== "" && it.dataset.mutuel === m;
+      it.style.display = show ? "" : "none";
+      const cb = it.querySelector("input");
+      if (!show) cb.checked = false;
+      if (show) { visible++; if (cb.checked) names.push(cb.dataset.name); }
+    });
+    btn.disabled = (m === "");
+    empty.style.display = (m !== "" && visible === 0) ? "" : "none";
+    if (m === "") label.textContent = "Choisissez d'abord un mutuel";
+    else if (names.length === 0) label.textContent = "Sélectionner les examens couverts";
+    else label.textContent = names.length + " examen(s) : " + names.join(", ");
+  }
+  sel.addEventListener("change", refresh);
+  items.forEach(function (it) { it.querySelector("input").addEventListener("change", refresh); });
+  refresh();
+})();
+</script>
+{% endblock %}

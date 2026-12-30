@@ -1,0 +1,3 @@
+.sidebar { width: 250px; min-height: 100vh; }
+.module-card { transition: transform .15s; }
+.module-card:hover { transform: translateY(-4px); }

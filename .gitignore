@@ -1,0 +1,14 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+*.dump
+backups/
+media/
+staticfiles/
+*.bak
+.vscode/
+setup_etape*.ps1
+correction_*.ps1

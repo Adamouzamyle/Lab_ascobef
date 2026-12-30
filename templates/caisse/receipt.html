@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Reçu {{ p.numero }}</title>
+<link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+<style>body{background:#eee}.page{background:#fff;width:148mm;margin:10px auto;padding:10mm}
+@media print{body{background:#fff}.page{margin:0;width:100%}.no-print{display:none}}</style></head>
+<body>
+<div class="text-center my-2 no-print"><button class="btn btn-primary" onclick="window.print()">Imprimer</button>
+  <a class="btn btn-outline-secondary" href="{% url 'invoice_detail' inv.pk %}">Retour</a></div>
+<div class="page">
+  <div class="text-center border-bottom pb-2 mb-3">{% if lab.logo %}<img src="{{ lab.logo.url }}" style="max-height:50px"><br>{% endif %}<h3 class="mb-0" style="color:{{ lab.couleur }}">{{ lab.nom }}</h3><div class="text-muted">{{ lab.slogan }}</div><small>{{ lab.adresse }}{% if lab.telephone %} - Tél : {{ lab.telephone }}{% endif %}</small></div>
+  <h5 class="text-center">REÇU DE PAIEMENT</h5>
+  {% if p.cancelled %}<div class="alert alert-danger text-center fw-bold">ANNULÉ - {{ p.cancel_reason }}</div>{% endif %}
+  <table class="table table-sm table-borderless">
+    <tr><td>N° reçu</td><td><strong>{{ p.numero }}</strong></td></tr>
+    <tr><td>Date</td><td>{{ p.created_at|date:"d/m/Y H:i" }}</td></tr>
+    <tr><td>Patient</td><td>{{ inv.patient.nom|upper }} {{ inv.patient.prenom }} ({{ inv.patient.numero }})</td></tr>
+    <tr><td>Facture</td><td>{{ inv.numero }}</td></tr>
+    <tr><td>Mode</td><td>{{ p.get_method_display }}{% if p.reference %} - {{ p.reference }}{% endif %}</td></tr>
+    <tr><td>Montant reçu</td><td><strong class="fs-5">{{ p.amount|floatformat:"0g" }} KMF</strong></td></tr>
+    <tr><td>Reste à payer sur la facture</td><td>{{ inv.reste|floatformat:"0g" }} KMF</td></tr>
+    <tr><td>Reçu par</td><td>{{ p.received_by.get_full_name|default:p.received_by.username }}</td></tr>
+  </table>
+<p class="text-center text-muted small mt-4">{{ lab.pied_document }}</p></div>
+</body></html>

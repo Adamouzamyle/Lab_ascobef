@@ -1,0 +1,27 @@
+{% extends 'base/base.html' %}
+{% block title %}Rapports – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-cash-coin"></i> Caisse</h2>
+{% include 'caisse/_tabs.html' %}
+<form method="get" class="row g-2 mb-3 align-items-end">
+  <div class="col-auto"><label class="form-label mb-0">Du</label><input class="form-control" type="date" name="du" value="{{ du|date:'Y-m-d' }}"></div>
+  <div class="col-auto"><label class="form-label mb-0">Au</label><input class="form-control" type="date" name="au" value="{{ au|date:'Y-m-d' }}"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Afficher</button></div>
+</form>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card p-3"><small>Recettes (KMF)</small><h3>{{ recettes|floatformat:"0g" }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Dépenses (KMF)</small><h3>{{ depenses|floatformat:"0g" }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Résultat net (KMF)</small><h3 class="{% if net < 0 %}text-danger{% endif %}">{{ net|floatformat:"0g" }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Factures émises</small><h3>{{ nb_factures }}</h3></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-6"><h5>Recettes par mode de paiement</h5><div class="card shadow-sm"><table class="table mb-0">
+    <thead><tr><th>Mode</th><th>Paiements</th><th class="text-end">Total (KMF)</th></tr></thead>
+    <tbody>{% for r in par_mode %}<tr><td>{{ r.mode }}</td><td>{{ r.nb }}</td><td class="text-end">{{ r.total|floatformat:"0g" }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="text-center text-muted">Aucune recette.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-md-6"><h5>Recettes par caissier</h5><div class="card shadow-sm"><table class="table mb-0">
+    <thead><tr><th>Caissier</th><th class="text-end">Total (KMF)</th></tr></thead>
+    <tbody>{% for r in par_user %}<tr><td>{{ r.user }}</td><td class="text-end">{{ r.total|floatformat:"0g" }}</td></tr>
+    {% empty %}<tr><td colspan="2" class="text-center text-muted">Aucune recette.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

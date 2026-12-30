@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+{% block title %}Session – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-cash-coin"></i> Détail de la session</h2>
+{% include 'caisse/_tabs.html' %}
+<div class="card shadow-sm p-3 mb-3">
+  <dl class="row mb-0">
+    <dt class="col-sm-4">Caissier</dt><dd class="col-sm-8">{{ s.opened_by.username }}</dd>
+    <dt class="col-sm-4">Ouverture</dt><dd class="col-sm-8">{{ s.opened_at|date:"d/m/Y H:i" }} (fond : {{ s.opening_amount|floatformat:"0g" }} KMF)</dd>
+    <dt class="col-sm-4">Clôture</dt><dd class="col-sm-8">{% if s.closed_at %}{{ s.closed_at|date:"d/m/Y H:i" }} par {{ s.closed_by.username }}{% else %}Session ouverte{% endif %}</dd>
+    <dt class="col-sm-4">Encaissements</dt><dd class="col-sm-8">{{ s.total_in|floatformat:"0g" }} KMF (espèces : {{ s.cash_in|floatformat:"0g" }})</dd>
+    <dt class="col-sm-4">Dépenses</dt><dd class="col-sm-8">{{ s.expenses_total|floatformat:"0g" }} KMF</dd>
+    {% if s.closed_at %}
+    <dt class="col-sm-4">Espèces attendues</dt><dd class="col-sm-8">{{ s.expected_amount|floatformat:"0g" }} KMF</dd>
+    <dt class="col-sm-4">Espèces comptées</dt><dd class="col-sm-8">{{ s.counted_amount|floatformat:"0g" }} KMF</dd>
+    <dt class="col-sm-4">Écart</dt><dd class="col-sm-8 {% if s.difference != 0 %}text-danger fw-bold{% endif %}">{{ s.difference|floatformat:"0g" }} KMF</dd>
+    <dt class="col-sm-4">Remarque</dt><dd class="col-sm-8">{{ s.note|default:"-" }}</dd>
+    {% endif %}
+  </dl>
+</div>
+<div class="row g-3">
+  <div class="col-md-7"><h5>Paiements</h5><div class="card shadow-sm"><table class="table table-sm mb-0">
+    <thead><tr><th>Reçu</th><th>Facture</th><th>Mode</th><th class="text-end">Montant</th></tr></thead>
+    <tbody>{% for p in payments %}<tr class="{% if p.cancelled %}text-decoration-line-through text-muted{% endif %}"><td>{{ p.numero }}</td><td>{{ p.invoice.numero }}</td><td>{{ p.get_method_display }}</td><td class="text-end">{{ p.amount|floatformat:"0g" }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-muted text-center">Aucun paiement.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-md-5"><h5>Dépenses</h5><div class="card shadow-sm"><table class="table table-sm mb-0">
+    <thead><tr><th>Libellé</th><th class="text-end">Montant</th></tr></thead>
+    <tbody>{% for e in expenses %}<tr class="{% if e.cancelled %}text-decoration-line-through text-muted{% endif %}"><td>{{ e.libelle }}</td><td class="text-end">{{ e.amount|floatformat:"0g" }}</td></tr>
+    {% empty %}<tr><td colspan="2" class="text-muted text-center">Aucune dépense.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

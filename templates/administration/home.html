@@ -1,0 +1,15 @@
+{% extends 'base/base.html' %}
+{% block title %}Administration – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-gear"></i> Administration</h2>
+{% include 'administration/_tabs.html' %}
+{% if alerte %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{ alerte }}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-md-4"><a class="text-decoration-none" href="{% url 'lab_settings' %}"><div class="card shadow-sm module-card p-4 h-100"><i class="bi bi-building fs-1 text-primary"></i><h5 class="mt-2 text-dark">Identité du laboratoire</h5><p class="text-muted mb-0">Nom, logo, couleurs, coordonnées et texte des documents.</p></div></a></div>
+  <div class="col-md-4"><a class="text-decoration-none" href="{% url 'backup_list' %}"><div class="card shadow-sm module-card p-4 h-100"><i class="bi bi-database-down fs-1 text-primary"></i><h5 class="mt-2 text-dark">Sauvegardes</h5><p class="text-muted mb-0">{% if last_backup %}Dernière : {{ last_backup.date|date:"d/m/Y H:i" }}{% else %}Aucune sauvegarde{% endif %}</p></div></a></div>
+  <div class="col-md-4"><a class="text-decoration-none" href="{% url 'server_status' %}"><div class="card shadow-sm module-card p-4 h-100"><i class="bi bi-hdd-rack fs-1 text-primary"></i><h5 class="mt-2 text-dark">État du serveur</h5><p class="text-muted mb-0">Base de données, espace disque et versions.</p></div></a></div>
+  <div class="col-md-4"><a class="text-decoration-none" href="{% url 'audit_log' %}"><div class="card shadow-sm module-card p-4 h-100"><i class="bi bi-journal-text fs-1 text-primary"></i><h5 class="mt-2 text-dark">Journal d'activité</h5><p class="text-muted mb-0">Qui a créé ou modifié quoi, et quand.</p></div></a></div>
+  <div class="col-md-4"><a class="text-decoration-none" href="{% url 'personnel_index' %}"><div class="card shadow-sm module-card p-4 h-100"><i class="bi bi-shield-lock fs-1 text-primary"></i><h5 class="mt-2 text-dark">Accès et permissions</h5><p class="text-muted mb-0">Comptes, rôles et historique des connexions.</p></div></a></div>
+  <div class="col-md-4"><a class="text-decoration-none" href="{% url 'exam_catalogue' %}"><div class="card shadow-sm module-card p-4 h-100"><i class="bi bi-list-ul fs-1 text-primary"></i><h5 class="mt-2 text-dark">Examens et tarifs</h5><p class="text-muted mb-0">Catalogue des analyses, paramètres et prix.</p></div></a></div>
+</div>
+{% endblock %}

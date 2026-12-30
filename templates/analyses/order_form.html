@@ -1,0 +1,40 @@
+{% extends 'base/base.html' %}
+{% block title %}Nouvelle demande – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-1">Nouvelle demande d'analyses</h2>
+<p class="text-muted">Patient : <strong>{{ patient.nom|upper }} {{ patient.prenom }}</strong> ({{ patient.numero }})</p>
+
+<form method="post">{% csrf_token %}
+  {% if form.examens.errors %}<div class="alert alert-danger">{{ form.examens.errors.0 }}</div>{% endif %}
+  <div class="card shadow-sm p-3 mb-3">
+    <div class="row">
+      <div class="col-md-6 mb-2"><label class="form-label">Médecin prescripteur</label>{{ form.prescripteur }}</div>
+      <div class="col-md-6 mb-2"><label class="form-label">Remarques</label>{{ form.notes }}</div>
+    </div>
+  </div>
+
+  {% for cat in categories %}
+    {% if cat.examinations.all %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">{{ cat.name }}</div>
+      <div class="card-body row">
+        {% for e in cat.examinations.all %}
+        <div class="col-md-6">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="examens" value="{{ e.pk }}" id="ex{{ e.pk }}"
+                   {% if e.pk|stringformat:"s" in selected %}checked{% endif %}>
+            <label class="form-check-label" for="ex{{ e.pk }}">{{ e.name }} <span class="text-muted">- {{ e.price|floatformat:0 }} KMF</span></label>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  {% empty %}
+  <div class="alert alert-warning">Le catalogue est vide. Ajoutez d'abord des examens.</div>
+  {% endfor %}
+
+  <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer la demande</button>
+  <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-outline-secondary">Annuler</a>
+</form>
+{% endblock %}

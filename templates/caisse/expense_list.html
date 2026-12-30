@@ -1,0 +1,39 @@
+{% extends 'base/base.html' %}
+{% block title %}Dépenses – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-cash-coin"></i> Caisse</h2>
+{% include 'caisse/_tabs.html' %}
+<div class="card shadow-sm p-3 mb-3">
+  <h5>Nouvelle dépense</h5>
+  {% if session %}
+  <form method="post" class="row g-2 align-items-end">{% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">Vérifiez les champs.</div>{% endif %}
+    <div class="col-md-4"><label class="form-label">Libellé</label>{{ form.libelle }}</div>
+    <div class="col-md-3"><label class="form-label">Catégorie</label>{{ form.categorie }}</div>
+    <div class="col-md-2"><label class="form-label">Montant (KMF)</label>{{ form.amount }}</div>
+    <div class="col-auto"><button class="btn btn-primary">Enregistrer</button></div>
+  </form>
+  {% else %}<div class="alert alert-warning mb-0">Ouvrez votre caisse pour enregistrer une dépense. <a href="{% url 'caisse_index' %}">Aller à la caisse</a></div>{% endif %}
+</div>
+<div class="card shadow-sm">
+  <table class="table mb-0 align-middle">
+    <thead class="table-light"><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th class="text-end">Montant</th><th>Par</th><th></th></tr></thead>
+    <tbody>
+      {% for e in page %}
+      <tr class="{% if e.cancelled %}text-decoration-line-through text-muted{% endif %}">
+        <td>{{ e.created_at|date:"d/m/Y H:i" }}</td><td>{{ e.libelle }}</td><td>{{ e.get_categorie_display }}</td>
+        <td class="text-end">{{ e.amount|floatformat:"0g" }}</td><td>{{ e.created_by.username }}</td>
+        <td class="text-end">
+          {% if e.cancelled %}<span class="badge bg-danger">Annulée</span> <small>{{ e.cancel_reason }}</small>
+          {% else %}
+          <form method="post" action="{% url 'expense_cancel' e.pk %}" class="d-inline-flex gap-1" onsubmit="return confirm('Annuler cette dépense ?')">{% csrf_token %}
+            <input class="form-control form-control-sm" name="motif" placeholder="Motif" required style="width:120px">
+            <button class="btn btn-sm btn-outline-danger">Annuler</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Aucune dépense.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

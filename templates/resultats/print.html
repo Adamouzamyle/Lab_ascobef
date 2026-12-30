@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Résultats {{ patient.numero }} - {{ exam.name }}</title>
+<link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+<style>body{background:#eee}.page{background:#fff;width:210mm;min-height:297mm;margin:10px auto;padding:15mm}
+@page{size:A4;margin:0}@media print{body{background:#fff}.page{margin:0}.no-print{display:none}}
+.fl-B{color:#0d6efd;font-weight:700}.fl-H{color:#dc3545;font-weight:700}</style></head>
+<body>
+<div class="text-center my-2 no-print"><button class="btn btn-primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+  <a class="btn btn-outline-secondary" href="{% url 'patient_detail' patient.pk %}">Retour</a></div>
+<div class="page">
+  <div class="text-center border-bottom pb-2 mb-3">
+    {% if lab.logo %}<img src="{{ lab.logo.url }}" style="max-height:60px"><br>{% endif %}
+    <h2 class="mb-0" style="color:{{ lab.couleur|default:'#212529' }}">{{ lab.nom|default:"LABCOM" }}</h2>
+    <div class="text-muted">{{ lab.slogan }}</div>
+    <small>{{ lab.adresse }}{% if lab.telephone %} - Tél : {{ lab.telephone }}{% endif %}</small>
+  </div>
+  <h4 class="text-center mb-0">COMPTE RENDU D'ANALYSE</h4>
+  <h5 class="text-center text-muted mb-3">{{ exam.category }} - {{ exam.name }}</h5>
+  {% if not result.valide %}<div class="alert alert-warning text-center py-1">Résultats non validés (brouillon)</div>{% endif %}
+
+  <table class="table table-sm table-bordered">
+    <tr><td><strong>Patient :</strong> {{ patient.nom|upper }} {{ patient.prenom }}</td><td><strong>N° dossier :</strong> {{ patient.numero }}</td></tr>
+    <tr><td><strong>Sexe :</strong> {{ patient.get_sexe_display }} - <strong>Âge :</strong> {{ age_text }}</td><td><strong>Demande :</strong> {{ order.numero }} du {{ order.created_at|date:"d/m/Y" }}</td></tr>
+    <tr><td><strong>Prescripteur :</strong> {{ order.prescripteur|default:"-" }}</td><td><strong>Prélèvement :</strong> {{ exam.sample_type }}</td></tr>
+  </table>
+  {% if group_label %}<p class="small text-muted">Valeurs de référence : {{ group_label }}</p>{% endif %}
+
+  {% for s in sections %}
+  <h6 class="mt-3 border-bottom pb-1">{{ s.title }}</h6>
+  <table class="table table-sm">
+    <thead><tr><th>Paramètre</th><th>Résultat</th>{% if s.show_abs %}<th>Valeur absolue (G/L)</th>{% endif %}<th>Unité</th><th>Référence</th><th></th></tr></thead>
+    <tbody>
+      {% for r in s.rows %}
+      <tr><td>{{ r.label }}</td><td class="{% if r.flag %}fl-{{ r.flag }}{% endif %}">{{ r.value }}</td>
+          {% if s.show_abs %}<td>{{ r.abs }}</td>{% endif %}
+          <td>{{ r.unit }}</td><td>{{ r.ref }}</td>
+          <td class="{% if r.flag %}fl-{{ r.flag }}{% endif %}">{% if r.flag == 'B' %}↓{% elif r.flag == 'H' %}↑{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+
+  {% if atb %}
+  <h6 class="mt-3 border-bottom pb-1">Antibiogramme</h6>
+  <table class="table table-sm w-50"><thead><tr><th>Antibiotique</th><th>Interprétation</th></tr></thead>
+    <tbody>{% for a in atb %}<tr><td>{{ a.antibiotic }}</td><td>{{ a.get_interpretation_display }}</td></tr>{% endfor %}</tbody></table>
+  {% endif %}
+
+  {% if result.commentaire %}<h6 class="mt-3 border-bottom pb-1">Commentaire / conclusion</h6><p style="white-space:pre-line">{{ result.commentaire }}</p>{% endif %}
+
+  <div class="mt-5 d-flex justify-content-between small">
+    <div>Saisi par : {{ result.saved_by.get_full_name|default:result.saved_by.username }}<br>le {{ result.saved_at|date:"d/m/Y H:i" }}</div>
+    <div class="text-end">{% if result.valide %}Validé par : {{ result.validated_by.get_full_name|default:result.validated_by.username }}<br>le {{ result.validated_at|date:"d/m/Y H:i" }}{% endif %}</div>
+  </div>
+  <p class="text-center text-muted small mt-4">{{ lab.pied_document }}</p>
+</div>
+</body></html>

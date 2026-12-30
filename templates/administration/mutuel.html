@@ -1,0 +1,65 @@
+{% extends 'base/base.html' %}
+{% block title %}Paramétrage du Mutuel – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-gear"></i> Administration</h2>
+{% include 'administration/_tabs.html' %}
+
+<div class="card shadow-sm p-4 mb-3">
+  <h5><i class="bi bi-shield-check"></i> {% if editing %}Modifier la remise{% else %}Nouvelle remise{% endif %}</h5>
+  <form method="post" class="row g-3 align-items-end">{% csrf_token %}
+    <div class="col-md-4">
+      <label class="form-label">Nom de la Société</label>
+      <input class="form-control" name="societe" list="liste_societes" value="{{ values.societe }}" required maxlength="150" placeholder="Ex. Mutuelle Comores Santé">
+      <datalist id="liste_societes">{% for m in mutuels %}<option value="{{ m.nom }}">{% endfor %}</datalist>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Examen médical</label>
+      <select class="form-select" name="service" required>
+        <option value="">Choisir un examen médical</option>
+        {% for s in services %}<option value="{{ s.pk }}" {% if values.service == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.nom }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Remise (%)</label>
+      <input class="form-control" type="number" name="remise" min="0" max="100" step="0.01" value="{{ values.remise }}" required>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-success"><i class="bi bi-check-lg"></i> {% if editing %}Mettre à jour{% else %}Ajouter{% endif %}</button>
+      {% if editing %}<a class="btn btn-outline-secondary" href="{% url 'mutuel_settings' %}">Annuler</a>{% endif %}
+    </div>
+  </form>
+  <p class="small text-muted mb-0 mt-2">Une société peut avoir une remise différente pour chaque examen médical. Si la société et l'examen existent déjà, la remise est mise à jour.</p>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Nom de la Société</th><th>Examen médical</th><th class="text-end">Remise (%)</th><th class="text-end" style="width:170px">Actions</th></tr></thead>
+    <tbody>
+      {% for r in remises %}
+      <tr>
+        <td>{{ r.mutuelle.nom }}</td>
+        <td>{{ r.service.nom }}</td>
+        <td class="text-end"><span class="badge bg-success fs-6">{{ r.remise|floatformat:"-2" }} %</span></td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-primary" href="?edit={{ r.pk }}" title="Modifier"><i class="bi bi-pencil"></i></a>
+          <form method="post" action="{% url 'mutuel_remise_delete' r.pk %}" class="d-inline" onsubmit="return confirm('Supprimer cette ligne ? Elle sera retirée des patients qui en bénéficient.')">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="text-center text-muted py-4">Aucune remise enregistrée.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card shadow-sm p-3">
+  <h6>Ajouter un type d'examen médical à la liste</h6>
+  <form method="post" action="{% url 'service_type_create' %}" class="row g-2 align-items-end">{% csrf_token %}
+    <div class="col-md-5"><input class="form-control" name="nom" maxlength="100" placeholder="Ex. Scanner, Dentisterie, Kinésithérapie" required></div>
+    <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-plus-lg"></i> Ajouter à la liste</button></div>
+  </form>
+  <div class="small text-muted mt-2">Liste actuelle : {% for s in services %}<span class="badge bg-primary me-1">{{ s.nom }}</span>{% endfor %}</div>
+</div>
+{% endblock %}

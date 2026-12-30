@@ -1,0 +1,51 @@
+{% extends 'base/base.html' %}
+{% block title %}Personnel – LABCOM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0"><i class="bi bi-person-badge"></i> Espace Personnel</h2>
+  <a href="{% url 'employee_create' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Nouvel employé</a>
+</div>
+{% include 'personnel/_tabs.html' with onglet='employes' %}
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Nom, prénom, matricule ou fonction"></div>
+  <div class="col-md-3">
+    <select class="form-select" name="etat">
+      <option value="">Tous</option>
+      <option value="actif" {% if etat == 'actif' %}selected{% endif %}>Actifs</option>
+      <option value="inactif" {% if etat == 'inactif' %}selected{% endif %}>Inactifs</option>
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filtrer</button></div>
+</form>
+
+<div class="card shadow-sm">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light"><tr><th>Matricule</th><th>Nom et prénom</th><th>Fonction</th><th>Service</th><th>Compte</th><th>État</th><th></th></tr></thead>
+    <tbody>
+      {% for e in page %}
+      <tr>
+        <td>{{ e.matricule }}</td>
+        <td>{{ e.nom|upper }} {{ e.prenom }}</td>
+        <td>{{ e.fonction }}</td>
+        <td>{{ e.service|default:"-" }}</td>
+        <td>{% if e.user %}{{ e.user.username }} <small class="text-muted">({{ e.user.role|default:"sans rôle" }})</small>
+            {% if not e.user.is_active %}<span class="badge bg-secondary">désactivé</span>{% endif %}
+            {% else %}<span class="text-muted">aucun</span>{% endif %}</td>
+        <td>{% if e.actif %}<span class="badge bg-success">Actif</span>{% else %}<span class="badge bg-secondary">Inactif</span>{% endif %}</td>
+        <td class="text-end"><a href="{% url 'employee_detail' e.pk %}" class="btn btn-sm btn-outline-primary">Ouvrir</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center text-muted py-4">Aucun employé.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="mt-3"><ul class="pagination">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ q }}&etat={{ etat }}&page={{ page.previous_page_number }}">Précédent</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?q={{ q }}&etat={{ etat }}&page={{ page.next_page_number }}">Suivant</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<h2>Tableau de bord</h2>
+<p class="text-muted">Bienvenue, {{ user.get_full_name|default:user.username }}.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3"><small>Patients enregistrés</small><h3>{{ stats.patients }}</h3><small class="text-success">+{{ stats.nouveaux }} nouveau(x) ce jour</small></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Analyses du jour</small><h3>{{ stats.analyses_jour }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Dossiers en attente</small><h3>{{ stats.en_attente }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Recettes du jour (KMF)</small><h3>{{ stats.recettes_jour }}</h3></div></div>
+</div>
+
+<div class="row g-3">
+  {% for m in user_modules %}
+  <div class="col-md-4">
+    <a href="{% url m.url_name %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm module-card p-4">
+        <i class="bi {{ m.icon }} fs-1 text-primary"></i>
+        <h5 class="mt-2 text-dark">{{ m.label }}</h5>
+        <p class="text-muted mb-0">{{ m.description }}</p>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="alert alert-warning">Aucun module ne vous est attribué. Contactez l'administrateur.</div>
+  {% endfor %}
+</div>
+{% endblock %}

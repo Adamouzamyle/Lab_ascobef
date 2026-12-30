@@ -1,0 +1,93 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ lab.nom|default:"LABCOM" }}{% endblock %}</title>
+  <meta name="theme-color" content="#1e63d6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="{% static 'pwa/icon-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'pwa/apple-touch-icon.png' %}">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'css/labcom.css' %}" rel="stylesheet">
+  <link href="{% static 'css/theme.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="rainbow-bar"></div>
+{% if user.is_authenticated %}
+<header class="mobile-bar d-lg-none">
+  <button class="mobile-toggle" type="button" aria-label="Menu" onclick="document.body.classList.toggle('sidebar-open')"><i class="bi bi-list"></i></button>
+  <span class="mobile-title">{{ lab.nom|default:"LABCOM" }}</span>
+</header>
+<div class="sidebar-backdrop" onclick="document.body.classList.remove('sidebar-open')"></div>
+<div class="d-flex">
+  <nav class="sidebar text-white p-3"{% if lab.couleur and lab.couleur != '#212529' %} style="background: {{ lab.couleur }}"{% endif %}>
+    <h4 class="mb-2"><i class="bi bi-activity"></i> {{ lab.nom|default:"LABCOM" }}</h4>
+    {% if lab.logo %}
+    <div class="text-center mb-4">
+      <img src="{{ lab.logo.url }}" alt="{{ lab.nom }}" style="display:block;margin:0 auto;max-width:100%;max-height:130px">
+    </div>
+    {% else %}<div class="mb-4"></div>{% endif %}
+    <ul class="nav flex-column gap-1">
+      <li><a class="nav-link text-white" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Tableau de bord</a></li>
+      {% for m in user_modules %}
+      <li><a class="nav-link text-white" href="{% url m.url_name %}"><i class="bi {{ m.icon }}"></i> {{ m.label }}</a></li>
+      {% endfor %}
+      <li id="install-item" style="display:none"><button id="install-btn" type="button" class="nav-link text-white btn btn-link text-start"><i class="bi bi-download"></i> Installer l'application</button></li>
+      <li id="ios-hint" class="small px-2 text-white-50" style="display:none">Pour installer : touchez Partager <i class="bi bi-box-arrow-up"></i> puis « Sur l'écran d'accueil ».</li>
+      <li class="mt-4"><a class="nav-link text-white" href="#"><i class="bi bi-person"></i> Mon profil ({{ user.username }})</a></li>
+      <li>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button class="nav-link text-white btn btn-link text-start"><i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+        </form>
+      </li>
+    </ul>
+  </nav>
+  <main class="flex-grow-1 p-4 bg-light min-vh-100">
+    {% if messages %}{% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">{{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endfor %}{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+<script>
+document.querySelectorAll(".sidebar .nav-link[href]").forEach(function (a) {
+  var p = a.getAttribute("href");
+  if (!p || p === "#") return;
+  var path = location.pathname;
+  if (p === "/" ? path === "/" : path.indexOf(p) === 0) a.classList.add("active");
+});
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(function () {}); });
+}
+var deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault(); deferredPrompt = e;
+  var it = document.getElementById("install-item"); if (it) it.style.display = "";
+});
+document.addEventListener("click", function (e) {
+  if (e.target.closest("#install-btn") && deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () { deferredPrompt = null; var it = document.getElementById("install-item"); if (it) it.style.display = "none"; });
+  }
+  if (e.target.closest(".sidebar .nav-link[href]")) document.body.classList.remove("sidebar-open");
+});
+var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) {
+  var h = document.getElementById("ios-hint"); if (h) h.style.display = "";
+}
+</script>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

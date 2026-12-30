@@ -1,0 +1,33 @@
+{% extends 'base/base.html' %}
+{% block title %}Connexion – {{ lab.nom|default:"LABCOM" }}{% endblock %}
+{% block public %}
+<div class="login-page">
+  <div class="card login-card">
+    <div class="card-body p-4">
+      <div class="text-center mb-3">
+        {% if lab.logo %}<img class="logo" src="{{ lab.logo.url }}" alt="{{ lab.nom }}"><br>{% endif %}
+        <h1>{{ lab.nom|default:"LABCOM" }}</h1>
+        {% if lab.slogan %}<div class="slogan">{{ lab.slogan }}</div>{% endif %}
+        {% if lab.adresse %}<div class="adresse"><i class="bi bi-geo-alt-fill"></i> {{ lab.adresse }}</div>{% endif %}
+      </div>
+      <form method="post">{% csrf_token %}
+        {% if form.non_field_errors %}
+          {% for e in form.non_field_errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+        {% elif form.errors %}
+          <div class="alert alert-danger py-2">Identifiant ou mot de passe incorrect.</div>
+        {% endif %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label" for="id_username">Nom d'utilisateur</label>
+          <input type="text" name="username" id="id_username" class="form-control" value="{{ form.username.value|default:'' }}" autofocus required autocomplete="username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_password">Mot de passe</label>
+          <input type="password" name="password" id="id_password" class="form-control" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Se connecter</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

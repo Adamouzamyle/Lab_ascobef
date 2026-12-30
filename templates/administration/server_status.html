@@ -1,0 +1,35 @@
+{% extends 'base/base.html' %}
+{% block title %}État du serveur – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-gear"></i> Administration</h2>
+{% include 'administration/_tabs.html' %}
+{% if alerte %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{ alerte }}</div>{% endif %}
+{% if debug %}<div class="alert alert-info">Mode développement (DEBUG activé). Il devra être désactivé en exploitation.</div>{% endif %}
+<div class="row g-3">
+  <div class="col-md-6"><div class="card shadow-sm p-3 h-100"><h5>Base de données</h5>
+    <dl class="row mb-0">
+      <dt class="col-sm-5">État</dt><dd class="col-sm-7">{% if info.db_ok %}<span class="badge bg-success">Connectée</span>{% else %}<span class="badge bg-danger">Erreur</span> {{ info.db_error }}{% endif %}</dd>
+      <dt class="col-sm-5">Version</dt><dd class="col-sm-7">{{ info.pg_version }}</dd>
+      <dt class="col-sm-5">Taille</dt><dd class="col-sm-7">{{ info.db_size }}</dd>
+      <dt class="col-sm-5">Connexions</dt><dd class="col-sm-7">{{ info.connexions }}</dd>
+    </dl></div></div>
+  <div class="col-md-6"><div class="card shadow-sm p-3 h-100"><h5>Espace disque</h5>
+    <div class="progress mb-2" style="height:22px"><div class="progress-bar {% if info.disk_pct > 85 %}bg-danger{% endif %}" style="width: {{ info.disk_pct }}%">{{ info.disk_pct }} %</div></div>
+    <p class="mb-0">{{ info.disk_free }} Go libres sur {{ info.disk_total }} Go</p></div></div>
+  <div class="col-md-6"><div class="card shadow-sm p-3 h-100"><h5>Application</h5>
+    <dl class="row mb-0">
+      <dt class="col-sm-5">Heure du serveur</dt><dd class="col-sm-7">{{ now|date:"d/m/Y H:i:s" }}</dd>
+      <dt class="col-sm-5">Système</dt><dd class="col-sm-7">{{ os }}</dd>
+      <dt class="col-sm-5">Python</dt><dd class="col-sm-7">{{ python }}</dd>
+      <dt class="col-sm-5">Django</dt><dd class="col-sm-7">{{ django }}</dd>
+      <dt class="col-sm-5">Dernière sauvegarde</dt><dd class="col-sm-7">{% if last_backup %}{{ last_backup.date|date:"d/m/Y H:i" }}{% else %}aucune{% endif %}</dd>
+    </dl></div></div>
+  <div class="col-md-6"><div class="card shadow-sm p-3 h-100"><h5>Données</h5>
+    <dl class="row mb-0">
+      <dt class="col-sm-5">Patients</dt><dd class="col-sm-7">{{ nb.patients }}</dd>
+      <dt class="col-sm-5">Demandes d'analyses</dt><dd class="col-sm-7">{{ nb.demandes }}</dd>
+      <dt class="col-sm-5">Factures</dt><dd class="col-sm-7">{{ nb.factures }}</dd>
+      <dt class="col-sm-5">Utilisateurs actifs</dt><dd class="col-sm-7">{{ nb.utilisateurs }}</dd>
+    </dl></div></div>
+</div>
+{% endblock %}

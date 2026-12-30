@@ -1,0 +1,58 @@
+{% extends 'base/base.html' %}
+{% block title %}Caisse – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-cash-coin"></i> Caisse</h2>
+{% include 'caisse/_tabs.html' %}
+
+<div class="card shadow-sm p-3 mb-3">
+  {% if session %}
+  <div class="d-flex justify-content-between align-items-center">
+    <div><span class="badge bg-success">Caisse ouverte</span>
+      depuis le {{ session.opened_at|date:"d/m/Y H:i" }} - fond de caisse : {{ session.opening_amount|floatformat:"0g" }} KMF</div>
+    <a href="{% url 'session_close' %}" class="btn btn-outline-danger"><i class="bi bi-lock"></i> Clôturer la caisse</a>
+  </div>
+  {% else %}
+  <form method="post" action="{% url 'session_open' %}" class="row g-2 align-items-end">{% csrf_token %}
+    <div class="col-auto"><span class="badge bg-secondary">Caisse fermée</span></div>
+    <div class="col-md-3"><label class="form-label mb-0">Fond de caisse (KMF)</label><input class="form-control" type="number" min="0" name="opening_amount" value="0"></div>
+    <div class="col-auto"><button class="btn btn-success"><i class="bi bi-unlock"></i> Ouvrir la caisse</button></div>
+  </form>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3"><small>Recettes du jour (KMF)</small><h3>{{ recettes|floatformat:"0g" }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Dépenses du jour (KMF)</small><h3>{{ depenses|floatformat:"0g" }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Factures non soldées</small><h3>{{ nb_impayees }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><small>Reste à encaisser (KMF)</small><h3>{{ reste_total|floatformat:"0g" }}</h3></div></div>
+</div>
+
+<h5>Demandes à facturer</h5>
+<div class="card shadow-sm mb-4">
+  <table class="table mb-0 align-middle">
+    <thead class="table-light"><tr><th>N° demande</th><th>Patient</th><th>Date</th><th class="text-end">Total (KMF)</th><th></th></tr></thead>
+    <tbody>
+      {% for o in a_facturer %}
+      <tr><td>{{ o.numero }}</td><td>{{ o.patient.nom|upper }} {{ o.patient.prenom }}</td><td>{{ o.created_at|date:"d/m/Y H:i" }}</td>
+          <td class="text-end">{{ o.total|floatformat:"0g" }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'invoice_create' o.pk %}">Facturer</a></td></tr>
+      {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">Aucune demande en attente de facturation.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h5>Dernières factures</h5>
+<div class="card shadow-sm">
+  <table class="table mb-0 align-middle">
+    <thead class="table-light"><tr><th>N° facture</th><th>Patient</th><th class="text-end">Net (KMF)</th><th class="text-end">Reste (KMF)</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+      {% for i in dernieres %}
+      <tr><td>{{ i.numero }}</td><td>{{ i.patient.nom|upper }} {{ i.patient.prenom }}</td>
+          <td class="text-end">{{ i.net|floatformat:"0g" }}</td><td class="text-end">{{ i.reste|floatformat:"0g" }}</td>
+          <td><span class="badge bg-{{ i.badge }}">{{ i.get_status_display }}</span></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'invoice_detail' i.pk %}">Ouvrir</a></td></tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-3">Aucune facture.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

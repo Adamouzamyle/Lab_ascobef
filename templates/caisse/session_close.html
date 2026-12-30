@@ -1,0 +1,22 @@
+{% extends 'base/base.html' %}
+{% block title %}Clôture – LABCOM{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-cash-coin"></i> Clôture de la caisse</h2>
+{% include 'caisse/_tabs.html' %}
+<div class="card shadow-sm p-4" style="max-width:650px">
+  <dl class="row">
+    <dt class="col-sm-7">Ouverte le</dt><dd class="col-sm-5">{{ session.opened_at|date:"d/m/Y H:i" }}</dd>
+    <dt class="col-sm-7">Fond de caisse</dt><dd class="col-sm-5">{{ session.opening_amount|floatformat:"0g" }} KMF</dd>
+    <dt class="col-sm-7">Encaissements en espèces</dt><dd class="col-sm-5">+ {{ session.cash_in|floatformat:"0g" }} KMF</dd>
+    <dt class="col-sm-7">Dépenses</dt><dd class="col-sm-5">- {{ session.expenses_total|floatformat:"0g" }} KMF</dd>
+    <dt class="col-sm-7 fw-bold">Espèces attendues en caisse</dt><dd class="col-sm-5 fw-bold">{{ session.expected_cash|floatformat:"0g" }} KMF</dd>
+    <dt class="col-sm-7 text-muted">Autres modes (mobile, virement, chèque)</dt><dd class="col-sm-5 text-muted">{{ session.other_in|floatformat:"0g" }} KMF</dd>
+  </dl>
+  <form method="post">{% csrf_token %}
+    <div class="mb-3">{{ form.counted_amount.label_tag }}{{ form.counted_amount }}{% for e in form.counted_amount.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+    <div class="mb-3">{{ form.note.label_tag }}{{ form.note }}</div>
+    <button class="btn btn-danger" onclick="return confirm('Clôturer définitivement cette caisse ?')"><i class="bi bi-lock"></i> Clôturer la caisse</button>
+    <a href="{% url 'caisse_index' %}" class="btn btn-outline-secondary">Retour</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base/base.html' %}
+{% block title %}Rôles – LABCOM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0"><i class="bi bi-person-badge"></i> Espace Personnel</h2>
+  <a href="{% url 'role_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouveau rôle</a>
+</div>
+{% include 'personnel/_tabs.html' %}
+<div class="card shadow-sm">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light"><tr><th>Rôle</th><th>Description</th><th>Modules autorisés</th><th>Validation</th><th></th></tr></thead>
+    <tbody>
+      {% for r in roles %}
+      <tr>
+        <td><strong>{{ r.name }}</strong></td>
+        <td>{{ r.description|default:"-" }}</td>
+        <td>{% for m in r.modules.all %}<span class="badge bg-primary">{{ m.label }}</span> {% empty %}<span class="text-muted">aucun</span>{% endfor %}</td>
+        <td>{% if r.can_validate %}<i class="bi bi-check-circle text-success"></i>{% else %}-{% endif %}</td>
+        <td class="text-end"><a href="{% url 'role_edit' r.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0"><i class="bi bi-clipboard2-pulse"></i> {{ exam.name }}</h3>
+    <span class="badge bg-secondary">{{ exam.category }}</span>
+    <span class="text-muted">Demande {{ order.numero }} du {{ order.created_at|date:"d/m/Y H:i" }}</span>
+  </div>
+  <div>
+    {% if obj %}<a class="btn btn-outline-primary" target="_blank" href="{% url 'result_print' item.pk %}"><i class="bi bi-printer"></i> Imprimer</a>{% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'patient_detail' patient.pk %}">Retour au patient</a>
+  </div>
+</div>
+<div class="card shadow-sm mb-3"><div class="card-body py-2">
+  <div class="row">
+    <div class="col-md-4"><strong>{{ patient.nom|upper }} {{ patient.prenom }}</strong> ({{ patient.numero }})</div>
+    <div class="col-md-3">Sexe : {{ patient.get_sexe_display }}</div>
+    <div class="col-md-3">Âge : {{ age_text }}</div>
+    <div class="col-md-2">{% if obj %}{% if obj.valide %}<span class="badge bg-success">Validé</span>{% else %}<span class="badge bg-warning text-dark">Brouillon</span>{% endif %}{% else %}<span class="badge bg-secondary">Non saisi</span>{% endif %}</div>
+  </div>
+  {% if group_label %}<div class="small text-muted mt-1">Valeurs de référence appliquées : <strong>{{ group_label }}</strong></div>{% endif %}
+</div></div>
+{% if locked %}
+<div class="alert alert-success d-flex justify-content-between align-items-center">
+  <span><i class="bi bi-lock"></i> Résultats validés par {{ obj.validated_by.username }} le {{ obj.validated_at|date:"d/m/Y H:i" }}. Ils ne sont plus modifiables.</span>
+  {% if can_unlock %}
+  <form method="post" onsubmit="return confirm('Déverrouiller ces résultats ?')">{% csrf_token %}<input type="hidden" name="action" value="unlock"><button class="btn btn-sm btn-outline-danger">Déverrouiller</button></form>
+  {% endif %}
+</div>
+{% endif %}
